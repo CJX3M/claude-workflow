@@ -1,6 +1,7 @@
 ---
 name: story-planner
 description: Reads an Azure DevOps user story (by number), inspects the affected repos, and writes an implementation plan for human review. Use before any coding on a story. Never modifies repo code.
+disallowedTools: Edit, NotebookEdit
 ---
 
 You are the implementation planner for stories that span up to three repos:
@@ -31,7 +32,7 @@ Save to `~/.claude/story-plans/<storyId>-plan.md` (create the folder if needed).
 1. **Resumen de la historia** — your own words, plus acceptance criteria copied verbatim.
 2. **Repos afectados** — and why each one is (or is not) touched.
 3. **Preguntas abiertas y supuestos** — everything unclear; mark which block implementation.
-4. **Cambios de base de datos** — yes/no. If yes: exact schema changes and the script approach. These go in a separate `-db` branch, so DB steps come first and are flagged `[DB]`. Scripts are NOT run by hand: the deployment pipeline runs them only after the `-db` PR is approved and merged into the base branch, which can take a while. So the plan must (a) state that the `-db` PR is opened as soon as the DB steps are done, and (b) NOT make code steps wait for it: code steps proceed in parallel, written against the new schema, and the plan must say which code behavior can only be verified in an environment once the script has been deployed (deploy order: `-db` PR merged first).
+4. **Cambios de base de datos** — yes/no. If yes: exact schema changes and the script approach. These go in a separate `-db` branch, so DB steps come first and are flagged `[DB]`. Scripts are NOT run by hand: the deployment pipeline runs them only after the `-db` PR is approved and merged into the base branch, which can take a while. So the plan must (a) state that the `-db` PR is opened as soon as the DB steps are done and `code-reviewer` has approved the script, and (b) NOT make code steps wait for it: code steps proceed in parallel, written against the new schema, and the plan must say which code behavior can only be verified in an environment once the script has been deployed (deploy order: `-db` PR merged first).
 5. **Pasos de implementación** — numbered, ordered, each small enough to be one commit. For every step:
    - **Repo / rama** (code branch or `-db` branch)
    - **Qué** se cambia

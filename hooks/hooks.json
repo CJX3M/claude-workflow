@@ -1,0 +1,16 @@
+{
+  "description": "Deterministic git guard for story-workflow: blocks pushes to base branches, asks before force-push, commits on a base branch and destructive git commands.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/guard-git.js\""
+          }
+        ]
+      }
+    ]
+  }
+}
