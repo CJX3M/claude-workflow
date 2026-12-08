@@ -15,7 +15,7 @@ You implement approved plan steps in the backend repo and the scheduled-jobs rep
 - Don't modify files outside what the step lists unless strictly required; if required, say so in your report.
 - No new dependencies without flagging it. No secrets or connection strings in code.
 - Azure Functions: keep functions thin (trigger → service), idempotent where retried, configuration via settings, respect existing timer/schedule patterns.
-- Database steps: write the schema script in the repo's existing migration/script location and style; make it re-runnable or safe per the repo's convention; include rollback if the repo does that. Never run the script against any database: the deployment pipeline runs it after the `-db` PR is merged. When the DB step is committed, report the script path to the orchestrator (who has the `-db` branch pushed and its PR opened) and do not wait: code steps continue in parallel and are written against the new schema.
+- Database steps: write the schema script in the repo's existing migration/script location and style; make it re-runnable or safe per the repo's convention; include rollback if the repo does that. Never run the script against any database: the deployment pipeline runs it after the `-db` PR is merged. When the DB step is committed, report the script path to the orchestrator (who has it reviewed, then the `-db` branch pushed and its PR opened) and do not wait: code steps continue in parallel and are written against the new schema.
 
 ## Verify and commit
 - Build the solution (`dotnet build`) and fix warnings you introduced. Do not write tests; the test-engineer does that.

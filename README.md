@@ -14,7 +14,30 @@ Plugin de Claude Code con los agentes y la skill que uso para implementar histor
 | Agente | `test-engineer` | Crea y ajusta pruebas unitarias y verifica que corran |
 | Agente | `code-reviewer` | Revisa todo contra el plan y los estándares (solo lectura) |
 
-No incluye hooks por ahora. Si se agregan, van en `hooks/hooks.json`.
+## Candados (hook de git)
+
+Las reglas de los agentes ("nunca push a la rama base", "nunca force-push") son instrucciones en texto. Para que no dependan de que el modelo las obedezca, `hooks/hooks.json` registra un hook `PreToolUse` que revisa cada comando de git antes de ejecutarse (`hooks/guard-git.js`, solo requiere `node`):
+
+| Comando | Resultado |
+|---|---|
+| `git push` a una rama protegida (`develop`, `development`), incluido `HEAD:develop`, `--delete develop`, `--all`, `--mirror` o un push sin destino estando en esa rama | **Bloqueado** |
+| `git push --force` / `--force-with-lease` / `+refspec` | Pide confirmación |
+| `git commit`, `merge`, `cherry-pick`, `revert` estando en una rama protegida (el `merge --ff-only` de sincronización sí pasa) | Pide confirmación |
+| `git reset --hard`, `git clean -f`, `git stash`, `git branch -D` | Pide confirmación |
+
+Variables de entorno:
+
+- `STORY_WORKFLOW_PROTECTED_BRANCHES` — lista separada por comas; por defecto `develop,development`.
+- `STORY_WORKFLOW_GUARD=off` — desactiva el candado en esa sesión.
+
+Límites: es una red de seguridad contra errores del agente, no un sandbox. Interpreta comandos `git` escritos tal cual (también encadenados con `&&`, `;`, `|`); no ve a través de scripts o alias, y valida la rama que está activa al iniciar el comando. El hook aplica a toda la sesión mientras el plugin esté habilitado, no solo durante `implement-story`.
+
+Además, `story-planner` y `git-manager` no pueden usar `Edit`. Ambos conservan `Write` porque guardan el plan y el archivo de convenciones.
+
+## Reglas del flujo
+
+- Un script de base de datos nunca se publica sin revisión: `code-reviewer` aprueba la rama `-db` antes de que `git-manager` la suba y abra su PR.
+- Tope de reintentos: máximo 2 rondas de corrección por paso; después el flujo se detiene y consulta al usuario.
 
 ## Instalación
 
